@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood-Based Music System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-music-note-beamed"></i> Mood-Based Music System
+            </span>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3">Discover Your Mood Music</h1>
+                <p class="lead">Select music based on your current mood using questionnaire or facial expression</p>
+            </div>
+        </div>
+
+        <!-- Mode Selection -->
+        <div class="row mb-4" id="modeSelection">
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 mode-card" data-mode="questionnaire">
+                    <div class="card-body text-center">
+                        <i class="bi bi-clipboard-check display-1 text-primary mb-3"></i>
+                        <h3 class="card-title">Questionnaire Mode</h3>
+                        <p class="card-text">Answer a few questions to help us understand your mood</p>
+                        <button class="btn btn-primary btn-lg" onclick="startQuestionnaire()">
+                            Start Questionnaire
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card h-100 mode-card" data-mode="camera">
+                    <div class="card-body text-center">
+                        <i class="bi bi-camera-video display-1 text-success mb-3"></i>
+                        <h3 class="card-title">Camera Mode</h3>
+                        <p class="card-text">Let us detect your mood from your facial expression</p>
+                        <button class="btn btn-success btn-lg" onclick="startCamera()">
+                            Start Camera
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questionnaire Section -->
+        <div id="questionnaireSection" class="d-none">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-clipboard-check"></i> Mood Questionnaire</h4>
+                </div>
+                <div class="card-body">
+                    <div id="questionsContainer"></div>
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-primary btn-lg" onclick="submitQuestionnaire()" id="submitBtn" disabled>
+                            <i class="bi bi-check-circle"></i> Submit Answers
+                        </button>
+                        <button class="btn btn-secondary btn-lg ms-2" onclick="resetApp()">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Camera Section -->
+        <div id="cameraSection" class="d-none">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="bi bi-camera-video"></i> Camera Mood Detection</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <video id="videoElement" autoplay playsinline class="img-fluid rounded"></video>
+                            <canvas id="canvasElement" class="d-none"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                        <div id="cameraPreview" class="text-center">
+                            <p class="lead">Camera will start when you click "Start Camera"</p>
+                            <div class="alert alert-info mt-3">
+                                <small>
+                                    <i class="bi bi-info-circle"></i> 
+                                    <strong>Tip:</strong> Make sure your face is well-lit and clearly visible. 
+                                    Look directly at the camera for best results.
+                                </small>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <button class="btn btn-success btn-lg" onclick="captureAndDetect()" id="captureBtn" disabled>
+                            <i class="bi bi-camera-fill"></i> Capture & Detect Mood (Manual)
+                        </button>
+                        <button class="btn btn-danger btn-lg ms-2" onclick="stopCamera()">
+                            <i class="bi bi-stop-circle"></i> Stop Camera
+                        </button>
+                        <button class="btn btn-secondary btn-lg ms-2" onclick="resetApp()">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </button>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i> Mood detection will start automatically in 5-7 seconds
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="d-none">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="bi bi-emoji-smile"></i> Mood Detection Results</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div id="moodResult" class="mb-4">
+                        <h2 class="display-3 mb-3" id="detectedMood"></h2>
+                        <p class="lead" id="moodDescription"></p>
+                    </div>
+                    <div id="musicResult" class="mt-4">
+                        <h4>Selected Music:</h4>
+                        <div id="musicPlayerContainer" class="mt-3"></div>
+                    </div>
+                    <div class="mt-4">
+                        <button class="btn btn-primary btn-lg" onclick="resetApp()">
+                            <i class="bi bi-arrow-clockwise"></i> Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="d-none">
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3">Processing your mood...</p>
+            </div>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alertContainer" class="mt-4"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2024 Mood-Based Music System | FSD-1 Full Stack Development</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
+
